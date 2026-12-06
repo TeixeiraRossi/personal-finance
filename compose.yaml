@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+      - composer_dependencies:/app/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: personal_finance
+      POSTGRES_USER: personal_finance
+      POSTGRES_PASSWORD: local_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U personal_finance -d personal_finance"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  composer_dependencies:
+  postgres_data:
