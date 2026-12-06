@@ -127,8 +127,13 @@ Executar um arquivo específico:
 docker compose exec api ./vendor/bin/pest tests/Feature/ExampleTest.php
 ```
 
-Atualmente, os testes estão configurados para SQLite em memória.
-O ambiente de desenvolvimento usa PostgreSQL.
+Os testes usam o PostgreSQL local, no banco `personal_finance`,
+compartilhado com a aplicação.
+
+As migrations devem estar atualizadas antes da execução dos testes:
+
+```powershell
+docker compose exec api php artisan migrate
 
 ## Persistência
 
