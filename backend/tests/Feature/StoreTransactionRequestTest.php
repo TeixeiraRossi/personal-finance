@@ -9,7 +9,7 @@ test('aceita um lançamento pendente válido', function () {
         'type' => 'expense',
         'expected_amount' => '100.00',
         'expected_on' => '2026-12-10',
-    ], (new StoreTransactionRequest())->rules());
+    ], (new StoreTransactionRequest)->rules());
 
     expect($validator->passes())->toBeTrue();
 });
@@ -22,7 +22,7 @@ test('aceita uma quitação com valor diferente do previsto', function () {
         'expected_on' => '2026-12-10',
         'settled_amount' => '137.00',
         'settled_on' => '2026-12-08',
-    ], (new StoreTransactionRequest())->rules());
+    ], (new StoreTransactionRequest)->rules());
 
     expect($validator->passes())->toBeTrue();
 });
@@ -37,7 +37,7 @@ test('rejeita campos inválidos', function (array $changes, string $field) {
 
     $validator = Validator::make(
         $data,
-        (new StoreTransactionRequest())->rules(),
+        (new StoreTransactionRequest)->rules(),
     );
 
     expect($validator->fails())->toBeTrue()

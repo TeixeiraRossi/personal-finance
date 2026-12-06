@@ -3,7 +3,9 @@
 Aplicação de planejamento e organização financeira pessoal, desenvolvida
 também como projeto de estudo.
 
-O produto está em planejamento. O ambiente local do backend está configurado.
+O backend possui a estrutura inicial de lançamentos financeiros e o endpoint
+`POST /api/transactions`, protegido por Sanctum. Login, cadastro e emissão de
+tokens ainda não foram implementados.
 
 ## Tecnologias preparadas
 
@@ -12,6 +14,7 @@ O produto está em planejamento. O ambiente local do backend está configurado.
 - Docker Compose.
 - Pest 4.
 - Laravel Pint.
+- Laravel Sanctum.
 
 O frontend com Expo, React Native e TypeScript está planejado.
 
@@ -50,6 +53,7 @@ DB_PASSWORD=local_password
 ```
 
 Esses valores correspondem ao PostgreSQL local definido no Compose.
+A senha `local_password` é exclusiva do ambiente local.
 
 Construa a imagem e instale as dependências:
 
@@ -57,6 +61,9 @@ Construa a imagem e instale as dependências:
 docker compose build api
 docker compose run --rm --no-deps api composer install
 ```
+
+O `composer install` usa as versões registradas no `backend/composer.lock`.
+Mantenha esse arquivo versionado para reproduzir as dependências do projeto.
 
 Prepare o banco e a aplicação:
 
@@ -70,6 +77,7 @@ docker compose up -d api
 
 A chave da aplicação é gerada na primeira instalação.
 O arquivo `.env` contém a configuração local e deve permanecer fora do Git.
+A API fica disponível em `http://localhost:8000`.
 
 ## Uso diário
 
@@ -134,6 +142,47 @@ As migrations devem estar atualizadas antes da execução dos testes:
 
 ```powershell
 docker compose exec api php artisan migrate
+```
+
+Os testes de persistência usam `DatabaseTransactions`: cada teste cria seus
+próprios dados e desfaz as gravações com rollback. Eles não devem depender de
+registros existentes. Os testes de validação com `Validator` não precisam de
+transação.
+
+A configuração de conexão está no `backend/phpunit.xml`, com os valores locais
+forçados e `DB_URL` vazio. Não use `migrate:fresh` para preparar os testes no
+banco local compartilhado.
+
+## Estilo de código
+
+Verificar a formatação sem alterar arquivos:
+
+```powershell
+docker compose exec api ./vendor/bin/pint --test
+```
+
+Aplicar as correções de formatação:
+
+```powershell
+docker compose exec api ./vendor/bin/pint
+```
+
+Após aplicar as correções, revise as alterações com `git diff`.
+
+## Integração contínua
+
+O workflow `.github/workflows/backend.yml` verifica pushes em `main` e
+`chore/ambiente-inicial`, além de pull requests destinados à `main`.
+Também pode ser iniciado manualmente pela aba Actions do GitHub.
+
+Ele reutiliza o Dockerfile e o Compose para executar PHP 8.4 e PostgreSQL 17,
+valida o Composer, instala as dependências pelo lock, gera uma `APP_KEY`,
+aplica as migrations, executa os testes e verifica a formatação com Pint.
+
+O `.env` e o banco são criados apenas para essa execução no runner do GitHub.
+As credenciais correspondem ao banco descartável do Compose e do `phpunit.xml`;
+nenhum segredo de produção é necessário. O serviço `db` mantém o hostname
+esperado pelos testes. Os recursos do CI são removidos ao final da execução.
 
 ## Persistência
 
@@ -145,8 +194,9 @@ os dados locais do banco.
 
 ## Próximas etapas
 
-- Definir as regras de negócio e a modelagem do MVP.
-- Preparar a API e a autenticação com Sanctum.
+- Implementar login, cadastro e emissão de tokens.
+- Evoluir as regras e funcionalidades financeiras do MVP.
 - Criar o frontend Expo.
-- Configurar as verificações no GitHub Actions.
-- Validar as opções gratuitas de hospedagem.
+
+O deploy e a avaliação de hospedagem gratuita ficam para uma etapa futura e
+não são requisitos para concluir o ambiente inicial.
