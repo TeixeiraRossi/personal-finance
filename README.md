@@ -7,6 +7,22 @@ O backend possui a estrutura inicial de lançamentos financeiros e o endpoint
 `POST /api/transactions`, protegido por Sanctum. Login, cadastro e emissão de
 tokens ainda não foram implementados.
 
+## Lançamentos financeiros
+
+O tipo (`income` ou `expense`) indica se o dinheiro entra ou sai. O valor
+previsto (`expected_amount`) deve ser positivo, inclusive nas despesas.
+O valor quitado (`settled_amount`) também deve ser positivo quando informado
+e pode diferir do previsto.
+
+Um lançamento pendente tem `settled_amount` e `settled_on` nulos. Para
+registrar uma quitação, informe os dois campos juntos. A API devolve as
+datas `expected_on` e `settled_on` no formato `AAAA-MM-DD`, sem horário.
+
+O PostgreSQL também verifica os valores e o preenchimento da quitação
+em inserções e atualizações feitas fora da API. Se houver lançamentos
+inconsistentes, a migration que cria as restrições falha e preserva os dados.
+Revise esses registros antes de tentar novamente.
+
 ## Tecnologias preparadas
 
 - Laravel 13 e PHP 8.4.
@@ -41,7 +57,8 @@ if (!(Test-Path backend/.env)) {
 }
 ```
 
-Confira no `backend/.env` as configurações do banco:
+O `backend/.env.example` já usa o banco do Docker Compose. Se você tem um
+`backend/.env` anterior, confira os valores locais.
 
 ```dotenv
 DB_CONNECTION=pgsql
@@ -132,7 +149,7 @@ docker compose exec api php artisan test
 Executar um arquivo específico:
 
 ```powershell
-docker compose exec api ./vendor/bin/pest tests/Feature/ExampleTest.php
+docker compose exec api ./vendor/bin/pest tests/Feature/TransactionConstraintsTest.php
 ```
 
 Os testes usam o PostgreSQL local, no banco `personal_finance`,
